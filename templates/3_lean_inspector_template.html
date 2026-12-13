@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lean 4 Proof Inspector &amp; Bug Hunter</title>
+<style>
+  body { background: #060913; color: #F8FAFC; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 36px 24px; }
+  .wrap { max-width: 1040px; margin: 0 auto; background: #0C1222; border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 28px; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 24px; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; }
+  pre { background: #070B14; border: 1px solid #1E293B; border-radius: 14px; padding: 20px; font-family: monospace; font-size: 14px; line-height: 1.6; overflow-x: auto; margin: 0; color: #E2E8F0; }
+  .infoview { background: #070B14; border: 1px solid #1E293B; border-radius: 14px; padding: 20px; font-family: monospace; font-size: 14px; }
+  .item { padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; background: rgba(255,255,255,0.03); border-left: 3px solid #10B981; }
+  .item.warn { border-left-color: #F59E0B; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Lean 4 Proof Inspector — inputs/3_sample_proof.lean</h1>
+    <div>{{status_badge}}</div>
+  </div>
+  <div class="grid">
+    <pre>{{lean_code}}</pre>
+    <div class="infoview">
+      <div style="color:#94A3B8; margin-bottom:12px;">▼ Lean InfoView Audit</div>
+      {{audit_cards}}
+    </div>
+  </div>
+</div>
+</body>
+</html>
+

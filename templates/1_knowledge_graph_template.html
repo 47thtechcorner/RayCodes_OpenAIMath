@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenAI Math — Dependency Knowledge Graph</title>
+<style>
+  body { background: #060913; color: #F8FAFC; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 36px 24px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #0C1222; border: 1px solid rgba(0,229,255,0.28); border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+  .head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0; color: #FFFFFF; }
+  .badge { font-family: monospace; font-size: 13px; color: #00E5FF; background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3); padding: 6px 12px; border-radius: 999px; }
+  svg { width: 100%; height: auto; background: #070B14; border-radius: 16px; border: 1px solid #1E293B; display: block; }
+  .foot { margin-top: 16px; color: #94A3B8; font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>OpenAI Math — Topic Dependency Network</h1>
+    <span class="badge">Source: github.com/openai/math ({{node_count}} Nodes)</span>
+  </div>
+  <svg viewBox="0 0 760 440">{{svg_elements}}</svg>
+  <div class="foot">
+    <span>Extracted from inputs/1_repo_index.md (math/CONTENTS.md)</span>
+    <span>Structured Table: outputs/1_dependencies.csv</span>
+  </div>
+</div>
+</body>
+</html>
+

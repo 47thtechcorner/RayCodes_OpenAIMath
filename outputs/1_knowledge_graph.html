@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenAI Math — Interactive Dependency Knowledge Graph</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0F172A; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .canvas-card { width: 100%; max-width: 1060px; background: #FFFFFF; border-radius: 18px; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .top-bar h1 { font-size: 19px; color: #111827; font-weight: 800; }
+  .hint { font-size: 13px; color: #4B5563; background: #F3F4F6; padding: 5px 12px; border-radius: 999px; font-weight: 600; }
+  svg { width: 100%; height: auto; display: block; }
+  .node-g { cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease; }
+  .node-g:hover circle { stroke: #111827; stroke-width: 3px; }
+  .edge { transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease; }
+  .info-bar { margin-top: 14px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .info-title { font-size: 16px; font-weight: 800; color: #0F172A; }
+  .info-desc { font-size: 14px; color: #475569; margin-top: 2px; }
+  .source-pill { background: #1E293B; color: #FFFFFF; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="canvas-card">
+  <div class="top-bar">
+    <h1>OpenAI Math — Topic Dependency Network</h1>
+    <span class="hint">Click any circle to explore how math topics connect</span>
+  </div>
+
+  <svg id="graph" viewBox="0 0 1000 540" aria-label="Interactive OpenAI Math Knowledge Graph">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+      </marker>
+    </defs>
+    <g id="edges"></g>
+    <g id="nodes"></g>
+  </svg>
+
+  <div class="info-bar">
+    <div>
+      <div class="info-title" id="info-title">ZF set theory (Foundational Hub)</div>
+      <div class="info-desc" id="info-desc">The core building blocks of sets and membership that higher math topics build upon.</div>
+    </div>
+    <span class="source-pill">github.com/openai/math</span>
+  </div>
+</div>
+
+<script>
+const nodesData = [
+  { id: "zf", label: "ZF set theory", x: 470, y: 245, r: 32, color: "#F06454", desc: "The core building blocks of sets and membership that higher math topics build upon." },
+  { id: "rcnum", label: "real & complex numbers", x: 405, y: 185, r: 28, color: "#F6C844", desc: "Everyday numbers, decimals, and complex values used across calculus and physics." },
+  { id: "alg", label: "algebraic structures", x: 585, y: 188, r: 25, color: "#65C49E", desc: "Rules for adding, multiplying, and transforming symbols like groups and rings." },
+  { id: "num", label: "number theory", x: 750, y: 192, r: 20, color: "#F6C844", desc: "Properties of whole numbers and primes—home to Riemann and ABC problems." },
+  { id: "top", label: "topology", x: 565, y: 340, r: 28, color: "#AC84D6", desc: "Studies shapes and continuity that stay the same even when stretched." },
+  { id: "rcfun", label: "real & complex functions", x: 715, y: 378, r: 30, color: "#73A9D8", desc: "How functions behave, curve, and grow across real and complex planes." },
+  { id: "rcana", label: "real & complex analysis", x: 595, y: 482, r: 21, color: "#73A9D8", desc: "Deep study of limits, infinite series, and smooth mathematical change." },
+  { id: "logic", label: "logic", x: 428, y: 325, r: 14, color: "#F08A3C", desc: "Formal truth rules that proof checkers like Lean 4 use to verify steps." },
+  { id: "abs", label: "abstract structures", x: 325, y: 272, r: 12, color: "#65C49E", desc: "General patterns shared by many different mathematical systems." },
+  { id: "zfc", label: "ZFC set theory", x: 332, y: 422, r: 13, color: "#F06454", desc: "Set theory plus the Axiom of Choice, standard in modern math." },
+  { id: "cat", label: "category theory", x: 130, y: 175, r: 15, color: "#65C49E", desc: "Maps how whole mathematical worlds translate cleanly into one another." },
+  { id: "geo", label: "geometry", x: 335, y: 42, r: 16, color: "#AC84D6", desc: "Shapes, distances, angles, and multi-dimensional spaces." },
+  { id: "graph", label: "graph theory", x: 478, y: 44, r: 17, color: "#CF6EB2", desc: "Networks of nodes and connections—just like this diagram!" },
+  { id: "lin", label: "linear algebra", x: 625, y: 42, r: 16, color: "#65C49E", desc: "Vectors and matrices—the math engine behind AI and 3D graphics." }
+];
+
+const links = [
+  ["geo","zf"],["geo","rcnum"],["graph","zf"],["graph","rcnum"],["lin","alg"],["lin","zf"],
+  ["cat","zf"],["cat","rcnum"],["abs","zf"],["zfc","zf"],["rcnum","alg"],["alg","num"],
+  ["alg","zf"],["top","zf"],["rcfun","top"],["rcfun","zf"],["rcana","top"],["rcana","zf"],["logic","zf"],["logic","top"]
+];
+
+const edgesG = document.getElementById("edges");
+const nodesG = document.getElementById("nodes");
+const byId = Object.fromEntries(nodesData.map(n => [n.id, n]));
+
+const edgeEls = links.map(([s, t]) => {
+  const a = byId[s], b = byId[t];
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+  line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+  line.setAttribute("stroke", "#94A3B8"); line.setAttribute("stroke-width", "2");
+  line.setAttribute("stroke-opacity", "0.55"); line.setAttribute("marker-end", "url(#arrow)");
+  line.classList.add("edge");
+  line.dataset.s = s; line.dataset.t = t;
+  edgesG.appendChild(line);
+  return line;
+});
+
+function selectNode(id) {
+  const n = byId[id];
+  document.getElementById("info-title").textContent = n.label;
+  document.getElementById("info-desc").textContent = n.desc;
+  const connected = new Set([id]);
+  edgeEls.forEach(el => {
+    const hit = el.dataset.s === id || el.dataset.t === id;
+    if (hit) { connected.add(el.dataset.s); connected.add(el.dataset.t); }
+    el.setAttribute("stroke", hit ? "#0F172A" : "#CBD5E1");
+    el.setAttribute("stroke-opacity", hit ? "0.95" : "0.2");
+    el.setAttribute("stroke-width", hit ? "3" : "1.5");
+  });
+  document.querySelectorAll(".node-g").forEach(g => {
+    g.style.opacity = connected.has(g.dataset.id) ? "1" : "0.28";
+  });
+}
+
+nodesData.forEach(n => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.classList.add("node-g");
+  g.dataset.id = n.id;
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", n.x); c.setAttribute("cy", n.y); c.setAttribute("r", n.r);
+  c.setAttribute("fill", n.color);
+  const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  t.setAttribute("x", n.x); t.setAttribute("y", n.y + n.r + 17);
+  t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "#1E293B");
+  t.setAttribute("font-size", "13.5"); t.setAttribute("font-weight", "600");
+  t.textContent = n.label;
+  g.appendChild(c); g.appendChild(t);
+  g.addEventListener("click", () => selectNode(n.id));
+  nodesG.appendChild(g);
+});
+</script>
+</body>
+</html>

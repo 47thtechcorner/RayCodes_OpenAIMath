@@ -1,0 +1,3 @@
+Claim: For every integer n, the expression n^2 + n is always divisible by 2.
+Reasoner Goal: Factor n^2 + n into n * (n + 1) and verify with SymPy across test integers.
+

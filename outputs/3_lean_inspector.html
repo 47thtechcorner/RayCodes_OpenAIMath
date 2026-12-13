@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3_sample_proof.lean — Beginner Lean 4 Inspector</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0F172A; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .ide { width: 100%; max-width: 1080px; background: #FCFBF7; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45); color: #1F2937; border: 1px solid #E5E2D9; }
+  .tabs { display: flex; justify-content: space-between; align-items: center; background: #F4F1E8; border-bottom: 1px solid #E5E2D9; padding: 10px 18px; font-size: 13.5px; font-weight: 700; }
+  .btn-group { display: flex; gap: 8px; }
+  .tab-btn { border: 1px solid #D6D3C9; background: #FFFFFF; color: #374151; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: #1E293B; color: #FFFFFF; border-color: #1E293B; }
+  .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; min-height: 330px; }
+  .editor { padding: 18px 0; border-right: 1px solid #E5E2D9; font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; line-height: 1.75; }
+  .line { display: flex; padding: 2px 16px; cursor: pointer; transition: background 0.15s ease; }
+  .line:hover { background: #F3F0E6; }
+  .line.focus-ok { background: #DCFCE7; }
+  .line.focus-warn { background: #FEF3C7; }
+  .ln { width: 32px; color: #9CA3AF; user-select: none; text-align: right; margin-right: 16px; }
+  .kw { color: #2563EB; font-weight: 700; }
+  .cm { color: #6B7280; font-style: italic; }
+  .warn { color: #D97706; font-weight: 800; text-decoration: underline wavy #F59E0B; }
+  .infoview { padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: #FAF8F2; }
+  .status-card { background: #FFFFFF; border: 1.5px solid #E5E2D9; border-radius: 12px; padding: 18px; }
+  .badge-ok { display: inline-block; background: #DCFCE7; color: #166534; font-weight: 800; font-size: 14px; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+  .badge-warn { display: inline-block; background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 14px; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+  .plain-box { background: #F8FAFC; border-left: 4px solid #2563EB; padding: 12px 14px; border-radius: 6px; font-size: 14px; color: #334155; line-height: 1.55; margin-top: 10px; }
+  @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="ide">
+  <div class="tabs">
+    <span>3_sample_proof.lean — Beginner Proof Inspector</span>
+    <div class="btn-group">
+      <button class="tab-btn" onclick="inspect(1, this)">Inspect Theorem 1 (Clean)</button>
+      <button class="tab-btn active" onclick="inspect(2, this)">Inspect Theorem 2 (Buggy)</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="editor">
+      <div class="line"><span class="ln">1</span><span class="cm">-- Beginner-friendly Lean 4 proof sample</span></div>
+      <div class="line" id="l2" onclick="inspect(1)"><span class="ln">2</span><span><span class="kw">theorem</span> add_zero_right (n : Nat) : n + 0 = n := <span class="kw">by</span></span></div>
+      <div class="line" id="l3" onclick="inspect(1)"><span class="ln">3</span><span>&nbsp;&nbsp;<span class="kw">rfl</span></span></div>
+      <div class="line"><span class="ln">4</span><span></span></div>
+      <div class="line" id="l5" onclick="inspect(2)"><span class="ln">5</span><span><span class="kw">theorem</span> sum_odd_eq_sq (n : Nat) :</span></div>
+      <div class="line" id="l6" onclick="inspect(2)"><span class="ln">6</span><span>&nbsp;&nbsp;(List.range n).foldl (<span class="kw">fun</span> acc i =&gt; acc + (2 * i + 1)) 0 = n * n := <span class="kw">by</span></span></div>
+      <div class="line" id="l7" onclick="inspect(2)"><span class="ln">7</span><span>&nbsp;&nbsp;<span class="kw">induction</span> n <span class="kw">with</span></span></div>
+      <div class="line" id="l8" onclick="inspect(2)"><span class="ln">8</span><span>&nbsp;&nbsp;| zero =&gt; <span class="kw">rfl</span></span></div>
+      <div class="line" id="l9" onclick="inspect(2)"><span class="ln">9</span><span>&nbsp;&nbsp;| succ k ih =&gt;</span></div>
+      <div class="line" id="l10" onclick="inspect(2)"><span class="ln">10</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">-- Inductive step: (k + 1)^2 = k^2 + (2k + 1)</span></span></div>
+      <div class="line focus-warn" id="l11" onclick="inspect(2)"><span class="ln">11</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="warn">sorry</span></span></div>
+    </div>
+
+    <div class="infoview">
+      <div class="status-card" id="infoCard">
+        <div class="badge-warn">⚠ Incomplete Proof ('sorry' found)</div>
+        <div style="font-weight:800; font-size:17px; color:#111827;">sum_odd_eq_sq (Line 11)</div>
+        <div class="plain-box">
+          <strong>Plain-English Check:</strong> This theorem claims the first <em>n</em> odd numbers always add up to <em>n²</em>. The author skipped the hard step using <code>sorry</code>, so Lean refuses to mark it verified.
+        </div>
+      </div>
+      <div style="font-size:13px; color:#6B7280; text-align:right;">Click any theorem or button above to switch inspection</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function inspect(num, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  ['l2','l3','l5','l6','l7','l8','l9','l10','l11'].forEach(id => {
+    document.getElementById(id).classList.remove('focus-ok', 'focus-warn');
+  });
+  const card = document.getElementById('infoCard');
+  if (num === 1) {
+    ['l2','l3'].forEach(id => document.getElementById(id).classList.add('focus-ok'));
+    card.innerHTML = `
+      <div class="badge-ok">✓ No goals — Verified!</div>
+      <div style="font-weight:800; font-size:17px; color:#111827;">add_zero_right (Lines 2–3)</div>
+      <div class="plain-box">
+        <strong>Plain-English Check:</strong> Adding zero to any natural number leaves it unchanged. Lean proves this in one step using <code>rfl</code> (both sides are already identical).
+      </div>`;
+  } else {
+    document.getElementById('l11').classList.add('focus-warn');
+    card.innerHTML = `
+      <div class="badge-warn">⚠ Incomplete Proof ('sorry' found)</div>
+      <div style="font-weight:800; font-size:17px; color:#111827;">sum_odd_eq_sq (Line 11)</div>
+      <div class="plain-box">
+        <strong>Plain-English Check:</strong> This theorem claims the first <em>n</em> odd numbers always add up to <em>n²</em>. The author skipped the hard step using <code>sorry</code>, so Lean refuses to mark it verified.
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>
